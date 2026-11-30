@@ -7,33 +7,42 @@
 
 template <typename T> class vector_iterator {
 public:
-  vector_iterator(T *data) : m_data{data} {}
+  vector_iterator(T *data) : m_ptr{data} {}
 
   vector_iterator &operator=(vector_iterator iter) {
-    m_data = iter.m_data;
+    m_ptr = iter.m_ptr;
     return *this;
   }
-  bool operator==(vector_iterator other) { return other.m_data == m_data; }
-  bool operator!=(vector_iterator other) { return other.m_data != m_data; }
+  T &operator*() const { return *m_ptr; }
+  T *operator->() const { return m_ptr; }
   vector_iterator &operator++() {
-    m_data += 1;
+    m_ptr++;
     return *this;
   }
-  vector_iterator &operator++(int value) {
-    m_data += value;
-    return *this;
+  vector_iterator operator++(int) {
+    vector_iterator tmp = *this;
+    ++(*this);
+    return tmp;
   }
 
+  friend bool operator==(const vector_iterator<T> &src,
+                         const vector_iterator<T> &other) {
+    return src.m_ptr == other.m_ptr;
+  }
+  friend bool operator!=(const vector_iterator<T> &src,
+                         const vector_iterator<T> &other) {
+    return src.m_ptr != other.m_ptr;
+  }
   template <typename T1>
   friend std::ostream &operator<<(std::ostream &out,
                                   const vector_iterator<T1> &iter) {
-    return out << *(iter.m_data);
+    return out << *(iter.m_ptr);
   }
 
-  ~vector_iterator() { m_data = nullptr; }
+  ~vector_iterator() { m_ptr = nullptr; }
 
 private:
-  T *m_data;
+  T *m_ptr;
 };
 
 template <typename T> class vector {
@@ -89,9 +98,9 @@ public:
 
   std::size_t size() const { return m_size; }
 
-  vector_iterator<T> begin() { return vector_iterator(m_data); }
+  vector_iterator<T> begin() { return vector_iterator(&m_data[0]); }
 
-  vector_iterator<T> end() { return vector_iterator(m_data + m_size - 1); }
+  vector_iterator<T> end() { return vector_iterator(&m_data[m_size]); }
 
   template <typename T1>
   friend T dot(const vector<T1> &v, const vector<T1> &w) {
